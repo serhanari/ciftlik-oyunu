@@ -1,2 +1,2 @@
 # ciftlik-oyunu
-Algoritma ve Programlama dersi için hazırladığım final projem. 
+Pamukkale Üniversitesi Bilgisayar Mühendisliği Bölümü 1. Sınıf Algoritma ve Programlama dersi için hazırladığımız final projesi. 
