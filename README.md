@@ -25,7 +25,7 @@ Oyuncu; belirli bir başlangıç sermayesi ve günlük enerji hakkı ile tarlas�
 # Yapılacaklar Listesi
 - [x] Ana oyun altyapısı
 - [x] Oyun rehberi ve filigranlar
-- [ ] Enum tabanlı oyun durum kontrolü
+- [x] Enum tabanlı oyun durum kontrolü
 - [ ] Kod tabanını fonksiyonlara ayırma
 - [ ] Pazar Yeri'ne Bubble Sort entegresi
 - [ ] İstenilen alana pointer parametreli fonksiyonun eklenmesi
