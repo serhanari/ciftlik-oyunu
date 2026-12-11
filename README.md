@@ -33,3 +33,4 @@ Oyuncu; belirli bir başlangıç sermayesi ve günlük enerji hakkı ile tarlas�
 
 # Geliştirenler
 - [@serhanari](https://github.com/serhanari) İsmail Serhan Arı
+- [@Bilal-newuser](https://github.com/Bilal-newuser) Ahmet Bilal Kurt
