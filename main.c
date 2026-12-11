@@ -7,7 +7,15 @@
 #define SCREEN_WIDTH 960
 #define SCREEN_HEIGHT CELL_SIZE *(COUNT_Y + 2)
 
-int devMode = 1;
+int devMode = 0;
+
+typedef enum
+{
+    GAME_BEGIN,
+    GAME_PLAYING,
+    GAME_PAUSE,
+    GAME_OVER
+} GameState;
 
 typedef struct
 {
@@ -153,9 +161,6 @@ int main()
         DrawText(TextFormat("Gun - %d", day), (SCREEN_WIDTH / 2) + 24, 24, 36, WHITE);
         DrawText(TextFormat("Enerji: %d", energy), SCREEN_WIDTH - MeasureText("Enerji: 1", 24) * 2, 24, 36, WHITE);
 
-        if (!energy)
-            DrawText("Bu islem icin yeterli enerjin yok. Sonraki gune gec.", (SCREEN_WIDTH / 2) + 24, SCREEN_HEIGHT - 24 * 1.5f, 18, RED);
-
         DrawText(TextFormat("Ekilmis Bitki: %s", yer[posY][posX].bitkiTuru ? ambar[yer[posY][posX].bitkiTuru - 1].urunAdi : "Yok"), (SCREEN_WIDTH / 2) + 24, (SCREEN_HEIGHT / 2) - 96 * 1.5f, 18, RAYWHITE);
         DrawText(TextFormat("Mevcut Para: %d", balance), SCREEN_WIDTH - MeasureText(TextFormat("Mevcut Para: %d", balance), 28), (SCREEN_HEIGHT / 2) - 98 * 1.5f, 24, RAYWHITE);
 
@@ -185,19 +190,32 @@ int main()
             }
         }
 
-        DrawText("Bitkiler:", (SCREEN_WIDTH / 2) + 24, (SCREEN_HEIGHT / 2) + 20, 18, RAYWHITE);
+        DrawText("Bitkiler:", (SCREEN_WIDTH / 2) + 24, (SCREEN_HEIGHT / 2) - 20, 18, RAYWHITE);
 
         for (int i = 0; i < 5; i++)
         {
             if (i <= 2)
             {
-                DrawText(TextFormat("%d- %s", ambar[i].bitkiTuru, ambar[i].urunAdi), (SCREEN_WIDTH / 2) + 24 + (160 * i), (SCREEN_HEIGHT / 2) + 36, 18, (selectedItem == ambar[i].bitkiTuru - 1 ? YELLOW : RAYWHITE));
+                DrawText(TextFormat("%d- %s", ambar[i].bitkiTuru, ambar[i].urunAdi), (SCREEN_WIDTH / 2) + 24 + (160 * i), (SCREEN_HEIGHT / 2) - 4, 18, (selectedItem == ambar[i].bitkiTuru - 1 ? YELLOW : RAYWHITE));
             }
             else
             {
-                DrawText(TextFormat("%d- %s", ambar[i].bitkiTuru, ambar[i].urunAdi), (SCREEN_WIDTH / 2) + 24 + (160 * (i - 3)), (SCREEN_HEIGHT / 2) + 52, 18, (selectedItem == ambar[i].bitkiTuru - 1 ? YELLOW : RAYWHITE));
+                DrawText(TextFormat("%d- %s", ambar[i].bitkiTuru, ambar[i].urunAdi), (SCREEN_WIDTH / 2) + 24 + (160 * (i - 3)), (SCREEN_HEIGHT / 2) + 12, 18, (selectedItem == ambar[i].bitkiTuru - 1 ? YELLOW : RAYWHITE));
             }
         }
+
+        DrawText("Nasil Oynanir?", (SCREEN_WIDTH / 2) + 24, SCREEN_HEIGHT - 132 * 1.5f, 18, DARKBROWN);
+        DrawText("Hareket etmek icin yon tuslarini kullan.", (SCREEN_WIDTH / 2) + 24, SCREEN_HEIGHT - 120 * 1.5f, 18, RAYWHITE);
+        DrawText("Tohum ekmek için 1-5 tuslariyla tohum sec ve satin \nalmak icin E tusu ile ek.", (SCREEN_WIDTH / 2) + 24, SCREEN_HEIGHT - 108 * 1.5f, 18, RAYWHITE);
+        DrawText("Sulamak icin S'ye bas.", (SCREEN_WIDTH / 2) + 24, SCREEN_HEIGHT - 72 * 1.5f, 18, RAYWHITE);
+        DrawText("Hasat etmek için E tusuna bas.", (SCREEN_WIDTH / 2) + 24, SCREEN_HEIGHT - 60 * 1.5f, 18, RAYWHITE);
+        DrawText("Pazar yerini açmak için P tusuna bas.", (SCREEN_WIDTH / 2) + 24, SCREEN_HEIGHT - 48 * 1.5f, 18, RAYWHITE);
+
+        DrawText("26253601 - Ismail Serhan Ari", 4, SCREEN_HEIGHT - 24 * 1.5f, 18, RAYWHITE);
+        DrawText("26253045 - Ahmet Bilal Kurt", 4, SCREEN_HEIGHT - 12 * 1.5f, 18, RAYWHITE);
+
+        if (!energy)
+            DrawText("Bu islem icin yeterli enerjin yok. Sonraki gune gec.", (SCREEN_WIDTH / 2) + 24, SCREEN_HEIGHT - 24 * 1.5f, 18, RED);
 
         if (isMarketplaceOpen)
         {
@@ -226,9 +244,9 @@ int main()
                     posY -= 1;
                     DrawRectangleLines((posX + 1) * CELL_SIZE, (posY)*CELL_SIZE, CELL_SIZE, CELL_SIZE, BLACK);
                     DrawRectangleLines((posX + 1) * CELL_SIZE, (posY + 1) * CELL_SIZE, CELL_SIZE, CELL_SIZE, GREEN);
-                    TraceLog(LOG_INFO, "Koordinat: (%d, %d)", posX, posY);
-                    TraceLog(LOG_INFO, "Ekilmis Bitki: %s", yer[posY][posX].bitkiTuru ? ambar[yer[posY][posX].bitkiTuru - 1].urunAdi : "Yok");
-                    if (yer[posY][posX].bitkiTuru)
+                    if (devMode) TraceLog(LOG_INFO, "Koordinat: (%d, %d)", posX, posY);
+                    if (devMode) TraceLog(LOG_INFO, "Ekilmis Bitki: %s", yer[posY][posX].bitkiTuru ? ambar[yer[posY][posX].bitkiTuru - 1].urunAdi : "Yok");
+                    if (devMode && yer[posY][posX].bitkiTuru)
                     {
                         if (yer[posY][posX].buyumeAsamasi == 0)
                             TraceLog(LOG_INFO, "Buyume Asamasi: %s", "Tohum");
@@ -256,9 +274,9 @@ int main()
                     posX -= 1;
                     DrawRectangleLines((posX + 1) * CELL_SIZE, (posY)*CELL_SIZE, CELL_SIZE, CELL_SIZE, BLACK);
                     DrawRectangleLines((posX + 1) * CELL_SIZE, (posY + 1) * CELL_SIZE, CELL_SIZE, CELL_SIZE, GREEN);
-                    TraceLog(LOG_INFO, "Koordinat: (%d, %d)", posX, posY);
-                    TraceLog(LOG_INFO, "Ekilmis Bitki: %s", yer[posY][posX].bitkiTuru ? ambar[yer[posY][posX].bitkiTuru - 1].urunAdi : "Yok");
-                    if (yer[posY][posX].bitkiTuru)
+                    if (devMode) TraceLog(LOG_INFO, "Koordinat: (%d, %d)", posX, posY);
+                    if (devMode) TraceLog(LOG_INFO, "Ekilmis Bitki: %s", yer[posY][posX].bitkiTuru ? ambar[yer[posY][posX].bitkiTuru - 1].urunAdi : "Yok");
+                    if (devMode && yer[posY][posX].bitkiTuru)
                     {
                         if (yer[posY][posX].buyumeAsamasi == 0)
                             TraceLog(LOG_INFO, "Buyume Asamasi: %s", "Tohum");
@@ -286,9 +304,9 @@ int main()
                     posY += 1;
                     DrawRectangleLines((posX + 1) * CELL_SIZE, (posY)*CELL_SIZE, CELL_SIZE, CELL_SIZE, BLACK);
                     DrawRectangleLines((posX + 1) * CELL_SIZE, (posY + 1) * CELL_SIZE, CELL_SIZE, CELL_SIZE, GREEN);
-                    TraceLog(LOG_INFO, "Koordinat: (%d, %d)", posX, posY);
-                    TraceLog(LOG_INFO, "Ekilmis Bitki: %s", yer[posY][posX].bitkiTuru ? ambar[yer[posY][posX].bitkiTuru - 1].urunAdi : "Yok");
-                    if (yer[posY][posX].bitkiTuru)
+                    if (devMode) TraceLog(LOG_INFO, "Koordinat: (%d, %d)", posX, posY);
+                    if (devMode) TraceLog(LOG_INFO, "Ekilmis Bitki: %s", yer[posY][posX].bitkiTuru ? ambar[yer[posY][posX].bitkiTuru - 1].urunAdi : "Yok");
+                    if (devMode && yer[posY][posX].bitkiTuru)
                     {
                         if (yer[posY][posX].buyumeAsamasi == 0)
                             TraceLog(LOG_INFO, "Buyume Asamasi: %s", "Tohum");
@@ -316,9 +334,9 @@ int main()
                     posX += 1;
                     DrawRectangleLines((posX + 1) * CELL_SIZE, (posY)*CELL_SIZE, CELL_SIZE, CELL_SIZE, BLACK);
                     DrawRectangleLines((posX + 1) * CELL_SIZE, (posY + 1) * CELL_SIZE, CELL_SIZE, CELL_SIZE, GREEN);
-                    TraceLog(LOG_INFO, "Koordinat: (%d, %d)", posX, posY);
-                    TraceLog(LOG_INFO, "Ekilmis Bitki: %s", yer[posY][posX].bitkiTuru ? ambar[yer[posY][posX].bitkiTuru - 1].urunAdi : "Yok");
-                    if (yer[posY][posX].bitkiTuru)
+                    if (devMode) TraceLog(LOG_INFO, "Koordinat: (%d, %d)", posX, posY);
+                    if (devMode) TraceLog(LOG_INFO, "Ekilmis Bitki: %s", yer[posY][posX].bitkiTuru ? ambar[yer[posY][posX].bitkiTuru - 1].urunAdi : "Yok");
+                    if (devMode && yer[posY][posX].bitkiTuru)
                     {
                         if (yer[posY][posX].buyumeAsamasi == 0)
                             TraceLog(LOG_INFO, "Buyume Asamasi: %s", "Tohum");
@@ -456,7 +474,7 @@ int main()
                         yer[posY][posX].bitkiTuru = selectedItem + 1;
                         balance -= ambar[selectedItem].birimAlisFiyati;
                         energy -= 1;
-                        TraceLog(LOG_INFO, "%d", yer[posY][posX].bitkiTuru);
+                        if (devMode) TraceLog(LOG_INFO, "%d", yer[posY][posX].bitkiTuru);
                     }
                     else if (yer[posY][posX].buyumeAsamasi == 2)
                     {
@@ -490,7 +508,7 @@ int main()
                     {
                         yer[posY][posX].sulandiMi = true;
                         energy -= 1;
-                        TraceLog(LOG_INFO, "Sulandi!");
+                        if (devMode) TraceLog(LOG_INFO, "Sulandi!");
                     }
                 }
                 else

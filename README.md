@@ -24,13 +24,9 @@ Oyuncu; belirli bir başlangıç sermayesi ve günlük enerji hakkı ile tarlas�
 
 # Yapılacaklar Listesi
 - [x] Ana oyun altyapısı
-- [ ] Oyun rehberi ve filigranlar
+- [x] Oyun rehberi ve filigranlar
 - [ ] Enum tabanlı oyun durum kontrolü
 - [ ] Kod tabanını fonksiyonlara ayırma
 - [ ] Pazar Yeri'ne Bubble Sort entegresi
 - [ ] İstenilen alana pointer parametreli fonksiyonun eklenmesi
 - [ ] Dosyaya yazma ve dosyadan okuma işlemleri ve UrunID typedef ile projeye entegresi
-
-# Geliştirenler
-- [@serhanari](https://github.com/serhanari) İsmail Serhan Arı
-- [@Bilal-newuser](https://github.com/Bilal-newuser) Ahmet Bilal Kurt
