@@ -73,10 +73,11 @@ int checkGameOver(int day, int balance);
 void move(int isMarketplaceOpen, int *posX, int *posY, int mX, int mY);
 void handleSelectPlant(int isMarketplaceOpen, int *balance, int *selectedItem, int selection);
 void buyPlantOrHarvest(int isMarketplaceOpen, int posX, int posY, int selectedItem, int *energy, int *balance);
-void waterPlant(int isMarketplaceOpen, int posX, int posY, int *energy, int *balance);
+void waterPlant(int isMarketplaceOpen, Parsel *selectedCell, int *energy, int *balance);
 void sellPlant(int selectedItem, int *balance);
 void sellAllPlants(int *balance);
 void toggleMarketplace(int *isMarketplaceOpen);
+void sortAmbar();
 
 // Input
 void handleGamingInput(int *isMarketplaceOpen, int *posX, int *posY, int *day, int *energy, int *balance, int *selectedItem);
@@ -88,10 +89,9 @@ void drawCenteredText(const char *text, int fontSize, float height, Color color)
 void drawBeginMenu(Rectangle menu);
 void drawFarmCells();
 void drawStatusMenu(int posX, int posY, int day, int energy, int balance, int selectedItem);
-void drawMarketplace(int isMarketplaceOpen, Rectangle menu, int balance);
+void drawMarketplace(Rectangle menu, int balance);
 void drawPauseScreen(Rectangle menu);
 void drawGameOverScreen(Rectangle menu);
-
 
 int main()
 {
@@ -133,7 +133,7 @@ int main()
             drawStatusMenu(posX, posY, day, energy, balance, selectedItem);
 
             if (isMarketplaceOpen)
-                drawMarketplace(isMarketplaceOpen, blankMenu, balance);
+                drawMarketplace(blankMenu, balance);
 
             handleGamingInput(&isMarketplaceOpen, &posX, &posY, &day, &energy, &balance, &selectedItem);
 
@@ -362,15 +362,17 @@ void buyPlantOrHarvest(int isMarketplaceOpen, int posX, int posY, int selectedIt
                     ambar[selectedItem].miktar -= 1;
                     ambar[selectedItem].toplamDeger -= ambar[selectedItem].birimSatisFiyati;
                     *energy -= 1;
+                    sortAmbar();
 
                     if (devMode)
                         TraceLog(LOG_INFO, "%d", yer[posY][posX].bitkiTuru);
                 }
-                else if (*balance >= ambar[selectedItem].birimAlisFiyati) {
+                else if (*balance >= ambar[selectedItem].birimAlisFiyati)
+                {
                     yer[posY][posX].bitkiTuru = selectedItem + 1;
                     *balance -= ambar[selectedItem].birimAlisFiyati;
                     *energy -= 1;
-                    
+
                     if (devMode)
                         TraceLog(LOG_INFO, "%d", yer[posY][posX].bitkiTuru);
                 }
@@ -384,6 +386,8 @@ void buyPlantOrHarvest(int isMarketplaceOpen, int posX, int posY, int selectedIt
                 yer[posY][posX].buyumeAsamasi = 0;
                 yer[posY][posX].sulandiMi = false;
 
+                sortAmbar();
+
                 *energy -= 1;
             }
         }
@@ -394,17 +398,17 @@ void buyPlantOrHarvest(int isMarketplaceOpen, int posX, int posY, int selectedIt
         }
     }
 }
-void waterPlant(int isMarketplaceOpen, int posX, int posY, int *energy, int *balance)
+void waterPlant(int isMarketplaceOpen, Parsel *selectedCell, int *energy, int *balance)
 {
     if (!isMarketplaceOpen)
     {
         if (devMode)
-            TraceLog(LOG_INFO, "[%d, %d] koordinati sulanmaya calisildi.", posX, posY);
-        if (*energy && yer[posY][posX].bitkiTuru && yer[posY][posX].buyumeAsamasi != 2)
+            TraceLog(LOG_INFO, "Secili parsel sulanmaya calisildi.");
+        if (*energy && selectedCell->bitkiTuru && selectedCell->buyumeAsamasi != 2)
         {
-            if (!yer[posY][posX].sulandiMi)
+            if (!selectedCell->sulandiMi)
             {
-                yer[posY][posX].sulandiMi = true;
+                selectedCell->sulandiMi = true;
                 *energy -= 1;
                 if (devMode)
                     TraceLog(LOG_INFO, "Sulandi!");
@@ -446,39 +450,42 @@ void toggleMarketplace(int *isMarketplaceOpen)
 {
     if (!*isMarketplaceOpen)
     {
-        for (int i = 0; i < 5; i++)
-        {
-            sortedAmbar[i] = ambar[i];
-        }
-        
-        for (int i = 0; i < 4; i++)
-        {
-            int swapped = 0;
-            for (int j = 4; j > i; j--)
-            {
-                if (sortedAmbar[j].miktar > sortedAmbar[j-1].miktar)
-                {
-                    AmbarUrunu temp = sortedAmbar[j];
-                    sortedAmbar[j] = sortedAmbar[j - 1];
-                    sortedAmbar[j - 1] = temp;
-                    swapped = 1;
-                }
-            }
-
-            if (!swapped)
-            break;  
-        }
-        
-
+        sortAmbar();
         if (devMode)
             TraceLog(LOG_INFO, "Pazar Yeri Acildi.");
         *isMarketplaceOpen = 1;
     }
     else
     {
+        sortAmbar();
         if (devMode)
             TraceLog(LOG_INFO, "Pazar Yeri Kapandi.");
         *isMarketplaceOpen = 0;
+    }
+}
+void sortAmbar()
+{
+    for (int i = 0; i < 5; i++)
+    {
+        sortedAmbar[i] = ambar[i];
+    }
+
+    for (int i = 0; i < 4; i++)
+    {
+        int swapped = 0;
+        for (int j = 4; j > i; j--)
+        {
+            if (sortedAmbar[j].miktar > sortedAmbar[j - 1].miktar)
+            {
+                AmbarUrunu temp = sortedAmbar[j];
+                sortedAmbar[j] = sortedAmbar[j - 1];
+                sortedAmbar[j - 1] = temp;
+                swapped = 1;
+            }
+        }
+
+        if (!swapped)
+            break;
     }
 }
 
@@ -516,7 +523,7 @@ void handleGamingInput(int *isMarketplaceOpen, int *posX, int *posY, int *day, i
         buyPlantOrHarvest(*isMarketplaceOpen, *posX, *posY, *selectedItem, energy, balance);
 
     if (IsKeyPressed(KEY_S))
-        waterPlant(*isMarketplaceOpen, *posX, *posY, energy, balance);
+        waterPlant(*isMarketplaceOpen, &yer[*posY][*posX], energy, balance);
 
     if (IsKeyPressed(KEY_SPACE))
         nextDay(*isMarketplaceOpen, day, energy);
@@ -646,11 +653,11 @@ void drawStatusMenu(int posX, int posY, int day, int energy, int balance, int se
     {
         if (i <= 2)
         {
-            DrawText(TextFormat("%s: %d", ambar[i].urunAdi, ambar[i].miktar), (SCREEN_WIDTH / 2) + 24 + (160 * i), (SCREEN_HEIGHT / 2) - 64, 18, bitkiRenkleri[i]);
+            DrawText(TextFormat("%s: %d", ambar[sortedAmbar[i].bitkiTuru - 1].urunAdi, ambar[sortedAmbar[i].bitkiTuru - 1].miktar), (SCREEN_WIDTH / 2) + 24 + (160 * i), (SCREEN_HEIGHT / 2) - 64, 18, bitkiRenkleri[sortedAmbar[i].bitkiTuru - 1]);
         }
         else
         {
-            DrawText(TextFormat("%s: %d", ambar[i].urunAdi, ambar[i].miktar), (SCREEN_WIDTH / 2) + 24 + (160 * (i - 3)), (SCREEN_HEIGHT / 2) - 48, 18, bitkiRenkleri[i]);
+            DrawText(TextFormat("%s: %d", ambar[sortedAmbar[i].bitkiTuru - 1].urunAdi, ambar[sortedAmbar[i].bitkiTuru - 1].miktar), (SCREEN_WIDTH / 2) + 24 + (160 * (i - 3)), (SCREEN_HEIGHT / 2) - 48, 18, bitkiRenkleri[sortedAmbar[i].bitkiTuru - 1]);
         }
     }
 
@@ -684,7 +691,7 @@ void drawStatusMenu(int posX, int posY, int day, int energy, int balance, int se
     if (!energy)
         DrawText("Bu islem icin yeterli enerjin yok. Sonraki gune gec.", (SCREEN_WIDTH / 2) + 24, SCREEN_HEIGHT - 24 * 1.5f, 18, RED);
 }
-void drawMarketplace(int isMarketplaceOpen, Rectangle menu, int balance)
+void drawMarketplace(Rectangle menu, int balance)
 {
     DrawRectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, Fade(BLACK, 0.5f));
     DrawRectangleRec(menu, BROWN);

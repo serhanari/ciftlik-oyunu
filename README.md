@@ -28,7 +28,7 @@ Oyuncu; belirli bir başlangıç sermayesi ve günlük enerji hakkı ile tarlas�
 - [x] Enum tabanlı oyun durum kontrolü
 - [x] Kod tabanını fonksiyonlara ayırma
 - [x] Pazar Yeri'ne Bubble Sort entegresi
-- [ ] İstenilen alana pointer parametreli fonksiyonun eklenmesi
+- [x] İstenilen alana pointer parametreli fonksiyonun eklenmesi
 - [ ] Dosyaya yazma ve dosyadan okuma işlemleri ve UrunID typedef ile projeye entegresi
 
 # Geliştirenler
