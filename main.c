@@ -54,6 +54,8 @@ AmbarUrunu ambar[5] = {
     {4, "Patates", 0, 15, 40, 0},
     {5, "Cilek", 0, 50, 130, 0}};
 
+AmbarUrunu sortedAmbar[5];
+
 Color bitkiRenkleri[5] = {
     (Color){245, 200, 50, 255},  // 1: Bugday (Altin Sarisi)
     (Color){255, 120, 20, 255},  // 2: Arpa / Misir (Turuncu)
@@ -86,9 +88,10 @@ void drawCenteredText(const char *text, int fontSize, float height, Color color)
 void drawBeginMenu(Rectangle menu);
 void drawFarmCells();
 void drawStatusMenu(int posX, int posY, int day, int energy, int balance, int selectedItem);
-void drawMarketplace(Rectangle menu, int balance);
+void drawMarketplace(int isMarketplaceOpen, Rectangle menu, int balance);
 void drawPauseScreen(Rectangle menu);
 void drawGameOverScreen(Rectangle menu);
+
 
 int main()
 {
@@ -130,7 +133,7 @@ int main()
             drawStatusMenu(posX, posY, day, energy, balance, selectedItem);
 
             if (isMarketplaceOpen)
-                drawMarketplace(blankMenu, balance);
+                drawMarketplace(isMarketplaceOpen, blankMenu, balance);
 
             handleGamingInput(&isMarketplaceOpen, &posX, &posY, &day, &energy, &balance, &selectedItem);
 
@@ -173,6 +176,7 @@ void newGame(int firstGame, int *isMarketplaceOpen, int *posX, int *posY, int *d
     {
         ambar[i].miktar = 0;
         ambar[i].toplamDeger = 0;
+        sortedAmbar[i] = ambar[i];
     }
 
     for (int i = 0; i < COUNT_Y; i++)
@@ -350,13 +354,26 @@ void buyPlantOrHarvest(int isMarketplaceOpen, int posX, int posY, int selectedIt
             TraceLog(LOG_INFO, "[%d, %d] koordinatida ekim yapilmaya calisildi.", posX, posY);
         if (*energy)
         {
-            if (!(yer[posY][posX].bitkiTuru) && yer[posY][posX].buyumeAsamasi != 2 && *balance >= ambar[selectedItem].birimAlisFiyati)
+            if (!(yer[posY][posX].bitkiTuru))
             {
-                yer[posY][posX].bitkiTuru = selectedItem + 1;
-                *balance -= ambar[selectedItem].birimAlisFiyati;
-                *energy -= 1;
-                if (devMode)
-                    TraceLog(LOG_INFO, "%d", yer[posY][posX].bitkiTuru);
+                if (ambar[selectedItem].miktar > 0)
+                {
+                    yer[posY][posX].bitkiTuru = selectedItem + 1;
+                    ambar[selectedItem].miktar -= 1;
+                    ambar[selectedItem].toplamDeger -= ambar[selectedItem].birimSatisFiyati;
+                    *energy -= 1;
+
+                    if (devMode)
+                        TraceLog(LOG_INFO, "%d", yer[posY][posX].bitkiTuru);
+                }
+                else if (*balance >= ambar[selectedItem].birimAlisFiyati) {
+                    yer[posY][posX].bitkiTuru = selectedItem + 1;
+                    *balance -= ambar[selectedItem].birimAlisFiyati;
+                    *energy -= 1;
+                    
+                    if (devMode)
+                        TraceLog(LOG_INFO, "%d", yer[posY][posX].bitkiTuru);
+                }
             }
             else if (yer[posY][posX].buyumeAsamasi == 2)
             {
@@ -404,13 +421,14 @@ void waterPlant(int isMarketplaceOpen, int posX, int posY, int *energy, int *bal
 }
 void sellPlant(int selectedItem, int *balance)
 {
-    if (ambar[selectedItem].miktar)
+    if (ambar[sortedAmbar[selectedItem].bitkiTuru - 1].miktar)
     {
-        ambar[selectedItem].miktar -= 1;
-        ambar[selectedItem].toplamDeger = ambar[selectedItem].miktar * ambar[selectedItem].birimSatisFiyati;
-        *balance += ambar[selectedItem].birimSatisFiyati;
+        ambar[sortedAmbar[selectedItem].bitkiTuru - 1].miktar -= 1;
+        ambar[sortedAmbar[selectedItem].bitkiTuru - 1].toplamDeger = sortedAmbar[sortedAmbar[selectedItem].bitkiTuru - 1].miktar * sortedAmbar[sortedAmbar[selectedItem].bitkiTuru - 1].birimSatisFiyati;
+
+        *balance += ambar[sortedAmbar[selectedItem].bitkiTuru - 1].birimSatisFiyati;
         if (devMode)
-            TraceLog(LOG_INFO, "1 adet %s satildi.", ambar[selectedItem].urunAdi);
+            TraceLog(LOG_INFO, "1 adet %s satildi.", ambar[sortedAmbar[selectedItem].bitkiTuru - 1].urunAdi);
     }
 }
 void sellAllPlants(int *balance)
@@ -428,6 +446,30 @@ void toggleMarketplace(int *isMarketplaceOpen)
 {
     if (!*isMarketplaceOpen)
     {
+        for (int i = 0; i < 5; i++)
+        {
+            sortedAmbar[i] = ambar[i];
+        }
+        
+        for (int i = 0; i < 4; i++)
+        {
+            int swapped = 0;
+            for (int j = 4; j > i; j--)
+            {
+                if (sortedAmbar[j].miktar > sortedAmbar[j-1].miktar)
+                {
+                    AmbarUrunu temp = sortedAmbar[j];
+                    sortedAmbar[j] = sortedAmbar[j - 1];
+                    sortedAmbar[j - 1] = temp;
+                    swapped = 1;
+                }
+            }
+
+            if (!swapped)
+            break;  
+        }
+        
+
         if (devMode)
             TraceLog(LOG_INFO, "Pazar Yeri Acildi.");
         *isMarketplaceOpen = 1;
@@ -642,7 +684,7 @@ void drawStatusMenu(int posX, int posY, int day, int energy, int balance, int se
     if (!energy)
         DrawText("Bu islem icin yeterli enerjin yok. Sonraki gune gec.", (SCREEN_WIDTH / 2) + 24, SCREEN_HEIGHT - 24 * 1.5f, 18, RED);
 }
-void drawMarketplace(Rectangle menu, int balance)
+void drawMarketplace(int isMarketplaceOpen, Rectangle menu, int balance)
 {
     DrawRectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, Fade(BLACK, 0.5f));
     DrawRectangleRec(menu, BROWN);
@@ -654,8 +696,9 @@ void drawMarketplace(Rectangle menu, int balance)
 
     for (int i = 0; i < 5; i++)
     {
-        DrawText(TextFormat("%d. %s: %d", ambar[i].bitkiTuru, ambar[i].urunAdi, ambar[i].miktar), 144 * (i + 1), SCREEN_HEIGHT - (SCREEN_HEIGHT / 2.0f), 19, RAYWHITE);
+        DrawText(TextFormat("%d. %s: %d", i + 1, sortedAmbar[i].urunAdi, ambar[sortedAmbar[i].bitkiTuru - 1].miktar), 144 * (i + 1), SCREEN_HEIGHT - (SCREEN_HEIGHT / 2.0f), 19, RAYWHITE);
     }
+
     drawCenteredText("Geri Donmek icin P tusuna bas.", 24, 2.5f, YELLOW);
     drawCenteredText(TextFormat("Mevcut Para: %d TL", balance), 18, 3.2f, RAYWHITE);
 }
