@@ -1,0 +1,5 @@
+1 Bugday 10 25
+2 Misir 20 50
+3 Domates 30 75
+4 Patates 15 40
+5 Cilek 50 130

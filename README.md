@@ -29,7 +29,7 @@ Oyuncu; belirli bir başlangıç sermayesi ve günlük enerji hakkı ile tarlas�
 - [x] Kod tabanını fonksiyonlara ayırma
 - [x] Pazar Yeri'ne Bubble Sort entegresi
 - [x] İstenilen alana pointer parametreli fonksiyonun eklenmesi
-- [ ] Dosyaya yazma ve dosyadan okuma işlemleri ve UrunID typedef ile projeye entegresi
+- [x] Dosyaya yazma ve dosyadan okuma işlemleri ve Katalog typedef ile projeye entegresi
 
 # Geliştirenler
 - [@serhanari](https://github.com/serhanari) İsmail Serhan Arı
