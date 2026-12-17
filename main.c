@@ -106,7 +106,7 @@ void drawGameOverScreen(Rectangle menu);
 
 int main()
 {
-    InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Çiftlik Oyunu");
+    InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "ciftlik Oyunu");
     SetExitKey(KEY_NULL);
     SetTargetFPS(GetMonitorRefreshRate(GetCurrentMonitor()));
 
@@ -150,7 +150,6 @@ int main()
 
             break;
         case GAME_PLAYING:
-            // GAME_PLAYING state render
             drawFarmCells(yer);
 
             drawStatusMenu(yer, posX, posY, day, energy, balance, selectedItem);
@@ -402,7 +401,6 @@ void newGame(int firstGame, int enableGeneration, int *isMarketplaceOpen, Parsel
 
     *roundStartDIndex = *dIndex;
 
-    // Yeni oyun bloğunu (10 gün) temizle ki yarım kalan/eski veriler kalmasın
     for (int i = 0; i < 10 && (*roundStartDIndex + i) < 1024; i++)
     {
         dailyWealth[*roundStartDIndex + i] = 0;
@@ -574,8 +572,6 @@ void move(int isMarketplaceOpen, Parsel place[COUNT_Y][COUNT_X], int *posX, int 
                 *posX = dX;
                 *posY = dY;
 
-                // DrawRectangleLines((posX + 1) * CELL_SIZE, (posY)*CELL_SIZE, CELL_SIZE, CELL_SIZE, BLACK);
-                // DrawRectangleLines((posX + 1) * CELL_SIZE, (posY + 1) * CELL_SIZE, CELL_SIZE, CELL_SIZE, GREEN);
                 if (devMode)
                     TraceLog(LOG_INFO, "Koordinat: (%d, %d)", dX, dY);
                 if (devMode)
@@ -605,8 +601,6 @@ void move(int isMarketplaceOpen, Parsel place[COUNT_Y][COUNT_X], int *posX, int 
                 *posX = dX;
                 *posY = dY;
 
-                // DrawRectangleLines((posX + 1) * CELL_SIZE, (posY)*CELL_SIZE, CELL_SIZE, CELL_SIZE, BLACK);
-                // DrawRectangleLines((posX + 1) * CELL_SIZE, (posY + 1) * CELL_SIZE, CELL_SIZE, CELL_SIZE, GREEN);
                 if (devMode)
                     TraceLog(LOG_INFO, "Koordinat: (%d, %d)", dX, dY);
                 if (devMode)
@@ -715,7 +709,7 @@ void waterPlant(int isMarketplaceOpen, Parsel *selectedCell, int *energy, int *b
         else
         {
             if (devMode)
-                TraceLog(LOG_INFO, "Sulanamadı, yeterli enerji yok.");
+                TraceLog(LOG_INFO, "Sulanamadi, yeterli enerji yok.");
         }
     }
     else
@@ -872,7 +866,8 @@ void drawBeginMenu(Rectangle menu, Rectangle gameHistoryMenu, int *isGameHistory
         drawCenteredText("26253045 - Ahmet Bilal Kurt", 24, 2.5f, RAYWHITE);
     }
 
-    drawCenteredText("Oyuna baslamak icin ENTER'i tusla!", 24, 4.0f, YELLOW);
+    drawCenteredText("Istatistiklerini gorutulemek icin I tusuna bas!", 24, 4.0f, YELLOW);
+    drawCenteredText("Oyuna baslamak icin ENTER'i tusla!", 24, 4.25f, YELLOW);
 
     if (*isGameHistoryMenuOpen)
     {
@@ -1041,10 +1036,10 @@ void drawStatusMenu(Parsel place[COUNT_Y][COUNT_X], int posX, int posY, int day,
 
     DrawText("Nasil Oynanir?", (SCREEN_WIDTH / 2) + 24, SCREEN_HEIGHT - 132 * 1.5f, 18, DARKBROWN);
     DrawText("Hareket etmek icin yon tuslarini kullan.", (SCREEN_WIDTH / 2) + 24, SCREEN_HEIGHT - 120 * 1.5f, 18, RAYWHITE);
-    DrawText("Tohum ekmek için 1-5 tuslariyla tohum sec ve satin \nalmak icin E tusu ile ek.", (SCREEN_WIDTH / 2) + 24, SCREEN_HEIGHT - 108 * 1.5f, 18, RAYWHITE);
+    DrawText("Tohum ekmek icin 1-5 tuslariyla tohum sec ve satin \nalmak icin E tusu ile ek.", (SCREEN_WIDTH / 2) + 24, SCREEN_HEIGHT - 108 * 1.5f, 18, RAYWHITE);
     DrawText("Sulamak icin S'ye bas.", (SCREEN_WIDTH / 2) + 24, SCREEN_HEIGHT - 72 * 1.5f, 18, RAYWHITE);
-    DrawText("Hasat etmek için E tusuna bas.", (SCREEN_WIDTH / 2) + 24, SCREEN_HEIGHT - 60 * 1.5f, 18, RAYWHITE);
-    DrawText("Pazar yerini açmak için P tusuna bas.", (SCREEN_WIDTH / 2) + 24, SCREEN_HEIGHT - 48 * 1.5f, 18, RAYWHITE);
+    DrawText("Hasat etmek icin E tusuna bas.", (SCREEN_WIDTH / 2) + 24, SCREEN_HEIGHT - 60 * 1.5f, 18, RAYWHITE);
+    DrawText("Pazar yerini acmak icin P tusuna bas.", (SCREEN_WIDTH / 2) + 24, SCREEN_HEIGHT - 48 * 1.5f, 18, RAYWHITE);
 
     if (showWatermarks)
     {
