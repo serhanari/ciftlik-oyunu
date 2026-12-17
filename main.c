@@ -867,7 +867,7 @@ void drawBeginMenu(Rectangle menu, Rectangle gameHistoryMenu, int *isGameHistory
     }
 
     drawCenteredText("Istatistiklerini gorutulemek icin I tusuna bas!", 24, 4.0f, YELLOW);
-    drawCenteredText("Oyuna baslamak icin ENTER'i tusla!", 24, 4.25f, YELLOW);
+    drawCenteredText("Oyuna baslamak icin ENTER'i tusla!", 24, 5.0f, YELLOW);
 
     if (*isGameHistoryMenuOpen)
     {
