@@ -1,4 +1,4 @@
-1 Bugday 10 25
+1 Bugday 25 25
 2 Misir 20 50
 3 Domates 30 75
 4 Patates 15 40

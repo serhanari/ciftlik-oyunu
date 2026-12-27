@@ -5,10 +5,10 @@
 #define COUNT_X 8
 #define COUNT_Y 8
 #define CELL_SIZE 48
-#define SCREEN_WIDTH 960
-#define SCREEN_HEIGHT CELL_SIZE *(COUNT_Y + 2)
+#define SCREEN_WIDTH (CELL_SIZE * (COUNT_X + 2) * 2)
+#define SCREEN_HEIGHT (CELL_SIZE * (COUNT_Y + 2))
 
-int devMode = 1;
+int devMode = 0;
 int showWatermarks = 1;
 
 typedef struct
@@ -411,8 +411,6 @@ void newGame(int firstGame, int enableGeneration, int *isMarketplaceOpen, Parsel
     *day = 1;
     *energy = 10;
     *balance = 100;
-    dailyWealth[*dIndex] = *balance;
-    *dIndex += 1;
     *selectedItem = 0;
     *isMarketplaceOpen = 0;
 
@@ -471,14 +469,15 @@ void nextDay(int isMarketplaceOpen, Parsel place[COUNT_Y][COUNT_X], int *day, in
 {
     if (!isMarketplaceOpen)
     {
-        *day += 1;
-        *energy = 10;
 
         if (*day <= 10 && *dIndex < 1024)
         {
             dailyWealth[*dIndex] = *balance;
             *dIndex += 1;
         }
+
+        *day += 1;
+        *energy = 10;
 
         for (int i = 0; i < COUNT_Y; i++)
         {
@@ -989,7 +988,15 @@ void drawStatusMenu(Parsel place[COUNT_Y][COUNT_X], int posX, int posY, int day,
     DrawRectangleLines((posX + 1) * CELL_SIZE, (posY + 1) * CELL_SIZE, CELL_SIZE, CELL_SIZE, GREEN);
 
     DrawText(TextFormat("Gun - %d", day), (SCREEN_WIDTH / 2) + 24, 24, 36, WHITE);
-    DrawText(TextFormat("Enerji: %d", energy), SCREEN_WIDTH - MeasureText("Enerji: 1", 24) * 2, 24, 36, WHITE);
+
+    if (energy > 5)
+    {
+        DrawText(TextFormat("Enerji: %d", energy), SCREEN_WIDTH - MeasureText("Enerji: 1", 24) * 2, 24, 36, WHITE);
+    }
+    else
+    {
+        DrawText(TextFormat("Enerji: %d", energy), SCREEN_WIDTH - MeasureText("Enerji: 1", 24) * 2, 24, 36, RED);
+    }
 
     DrawText(TextFormat("Ekilmis Bitki: %s", place[posY][posX].bitkiTuru ? ambar[place[posY][posX].bitkiTuru - 1].urunAdi : "Yok"), (SCREEN_WIDTH / 2) + 24, (SCREEN_HEIGHT / 2) - 96 * 1.5f, 18, RAYWHITE);
     DrawText(TextFormat("Mevcut Para: %d", balance), SCREEN_WIDTH - MeasureText(TextFormat("Mevcut Para: %d", balance), 28), (SCREEN_HEIGHT / 2) - 98 * 1.5f, 24, RAYWHITE);
